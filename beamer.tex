@@ -1,0 +1,445 @@
+%-----------------------------------
+%  Packages and Themes
+%-----------------------------------
+\documentclass{beamer}
+%documentclass[14pt]{beamer} 8,9,10,11,12,14,17,20pt default is 11pt (22pt when full-screen)
+
+
+\setbeamertemplate{bibliography item}[text]
+\mode<presentation>
+{
+% choose slide theme, color and font
+\usetheme{Madrid}
+%\usetheme{Berlin}
+%\usefonttheme[structucresmallcapsserif]
+%\usecolortheme[beaver]
+% https://deic.uab.cat/~iblanes/beamer_gallery/
+}
+\usepackage{graphicx} % Allow including images
+
+\logo{\includegraphics[width=1cm]{neu_logo.png}}
+
+%-------------------------------
+% Title Page
+%-------------------------------
+\title[distributed nonconvex optimization] % optional
+{Distributed Nonconvex Optimization with Event-triggered Communication}
+
+\subtitle{From the continuous dynamic perspective}
+
+\author[BitBute] % optional for multiple authors
+{BitBute\inst{1} \and BitBute \inst{2}}
+
+\institute[NEU] % optional
+{
+    \inst{1}%
+    Northeastern University  \\
+    the State Key Laboratory of Synthetical Automation for Process Industries
+    \and
+    \inst{2}
+    Anhui University of Technology \\
+    Department of Electrical and Information Engineering 
+}
+
+\date[IAI 2024] % optional
+{the 6th Industry Artificial Intelligence Conference, 2024}
+
+
+%----------------------------------------------
+%   Highlight the title of current section
+%----------------------------------------------
+\AtBeginSection[]
+{
+    \begin{frame}
+    \frametitle{Table of Contents}
+    \tableofcontents[currentsection]
+    \end{frame}
+}
+
+
+
+\begin{document}
+%insert title page----
+\frame{\titlepage}
+
+%insert contents
+\begin{frame}
+\frametitle{Table of Contents}
+
+\tableofcontents
+
+\end{frame}
+
+
+
+% frame for the whole slide to generate contents
+\section{Introduction}
+
+%insert a sample frame without animation--------
+\begin{frame}
+\frametitle{Communication Problem in Distributed Optimization}
+With the development of the big data and cloud computing, lots of data are accumulated in our daily life and distributed in various heterogeneous networks or devices, i.e., the personal computer, the mobile phone, the iPad and so on. Because of the limitation of the capability of physical devices or the networks, it is impractical and inefficient to handle with all the data or optimize the model in local devices. The framework of distributed algorithm is born to deal with these scenarios.    
+
+\begin{itemize}
+  \item Local physical device has limited memory, computation capability, communication capability
+  \item Data is distributed across heterogeneous physical devices which are physically distant in space and time
+  \item The bandwidth and the capability of network are limited
+  \item Specifically, communication frequency, communication bandwidth
+  \item No Free Bread: trade off between computation and communication
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Communication Problem in Distributed Optimization}
+Distributed optimization aims to solve  the global optimization problem in a distributed fashion subject to communication constraints. In other words, can agents communicate with fewer bits or less frequently and still achieve the same goal?
+
+At the same time, we consider a more general objective function -- nonconvex or functions that satisfy the Polyak-{\L}ojasiewicz condition
+\end{frame}
+
+\begin{frame}
+\frametitle{Communication Problem in Distributed Optimization}
+Event-triggered scheme is proposed to deal with the communication problem happened in different agents or different physical devices (the controller and the actuator)   
+
+\begin{itemize}
+  \item how to design a proper event-triggered mechanism 
+  \item how to construct a Lyapunov function candidate to prove the stability and convergence property of the algorithm
+  \item how to prove the system or algorithm exhibiting free of Zeno behavior
+\end{itemize}
+
+\begin{alertblock}{Zeno behavior \cite{gao2021event}}
+It describes a unique phenomenon for a hybrid system, where an infinite number of discrete transitions occur in a finite length of time.
+\end{alertblock}
+
+\begin{thebibliography}{99}
+
+\bibitem{gao2021event}
+L.~Gao, S.~Deng, H.~Li, and C.~Li, ``An event-triggered approach for gradient
+  tracking in consensus-based distributed optimization,'' {\em IEEE
+  Transactions on Network Science and Engineering}, vol.~9, no.~2,
+  pp.~510--523, 2021.
+
+\end{thebibliography}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Communication Problem in Distributed Optimization}
+ Quantization and compression both focus on the limitation of the communication data-rate between neighbouring subsystems (agents). In order to meet the limited communication data-rate, the information exchanged between the neighbouring agents needs to be quantized.
+\begin{itemize}
+  \item how to achieve distributed optimization with quantized information being exchanged between agents
+  \item What is the minimal data rate to guarantee the quantized distributed optimization
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Communication Problem in Distributed Optimization}
+
+\begin{columns}
+
+\column{0.5\textwidth}
+A standard uniform quantizer $q[a]$
+\begin{align*}
+    q\left[ a \right] =\left\{ \begin{array}{l}
+	\mathrm{sign}\left( a \right) \lfloor a+\frac{1}{2} \rfloor,\\ \mathcal{K} -\frac{1}{2}<a\le \mathcal{K} +\frac{1}{2}\\
+    \\
+	\mathrm{sign}\left( a \right) \mathcal{K} ,\mathrm{otherwise}\\
+\end{array} \right. 
+\end{align*}
+where $\mathcal{K} > 0$ is the quantizer saturation level. Then the quantized variable is limited to $\lceil \log_2(2\mathcal{K}) \rceil$ bits.
+
+\column{0.5\textwidth}
+
+\begin{figure}
+  \centering
+  \includegraphics[width=0.8\textwidth]{quantizer.png}
+  \caption{The standard uniform quantizer}\label{fig:2}
+\end{figure}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Quantization: Encoder-Decoder}
+
+\begin{columns}
+
+\column{0.5\textwidth}
+Encode a variable $C_j$ and output quantized $z_{j}^{\mathcal{C}}\left( k \right)$
+\begin{align*}
+  z_{j}^{\mathcal{C}}\left( k \right) &=Q\left[ \frac{1}{s\left( k-1 \right)}\left( \mathcal{C} _j\left( k \right) -b_{j}^{\mathcal{C}}\left( k-1 \right) \right) \right] 
+\\
+b_{j}^{\mathcal{C}}\left( k \right) &=s\left( k-1 \right) z_{j}^{\mathcal{C}}\left( k \right) +b_{j}^{\mathcal{C}}\left( k-1 \right) 
+\\
+s\left( k \right) &=s\left( 0 \right) \mu ^k>0,\mu =\left( 0,1 \right) ,b_{j}^{\mathcal{C}}\left( 0 \right) \in 0^m  
+\end{align*}
+
+\column{0.5\textwidth}
+Decode: receive the quantized $z_{j}^{\mathcal{C}}$, generate an estimate $\hat{\mathcal{C}}_j\left( k \right)$ 
+
+of $\mathcal{C} _j\left( k \right)$ recursively.$k\ge 1$,$\hat{\mathcal{C}}_j\left( k-1 \right)=0^m$
+\begin{align*}
+  \hat{\mathcal{C}}_j\left( k \right) &=s\left( k-1 \right) z_{j}^{\mathcal{C}}\left( k \right) \\
+  &+\hat{\mathcal{C}}_j\left( k-1 \right) 
+\end{align*}
+\end{columns}
+\end{frame}
+
+
+
+
+\begin{frame}
+\frametitle{Problem Formulation}
+Noting that communication bandwidth and power are limited, it is vital to design a compressed communication to improve communication efficiency.
+ 
+ \begin{columns}
+ \column{0.5\textwidth}
+ Consider $n$ agents to cooperatively solve a global optimization problem which is the average of all private local cost functions (possibly nonconvex) $ f_i : \mathbb{R}^p \mapsto \mathbb{R}$
+ \begin{align}\label{eq:2}
+   \underset{x\in \mathbb{R} ^p}{\min}f\left( x \right) =\frac{1}{n}\sum_{i=1}^n{f_i\left( x \right)}
+ \end{align}
+ \column{0.5\textwidth}
+\eqref{eq:2} is equivalent to 
+\begin{align}\label{eq:3}
+ \underset{x\in \mathbb{R} ^{np}}{\min}f\left( x \right) =\frac{1}{n}\sum_{i=1}^n{f_i\left( x_i \right)}  \notag \\
+ \mathrm{s.t.} x_i = x_j, \forall i,j \in \{1,\ldots,n\}
+\end{align}
+ 
+ \end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Assumptions}
+\begin{itemize}
+  \item The undirected graph $\mathcal{G}$ is connected.
+  \item Each local cost function $f_i(x)$ is twice continuously differentiable, and smooth with constant $L_f>0$,i.e.,
+  \begin{align}\label{eq:4}
+    \|\nabla f_i(x)- \nabla f_i(y)\| \le L_f \|x-y\|, \forall x,y \in \mathbb{R}^p
+  \end{align}
+  \item The optimal set $\mathbb{X}^* =\mathrm{argmin}_{x\in \mathbb{R}^p}$ is nonempty and $f^*=\min_{x\in \mathbb{R}^p}f(x) >-\infty$
+  \item The global cost function $f(x)$ satisfies the Polyak-{\L}ojasiewicz (P-{\L}) condition with constant $\nu>0$, i.e.,
+  \[ \frac{1}{2} \|\nabla f(x)\|^2 \le \nu (f(x)-f^*), \forall x \in \mathbb{R}^p\]
+\end{itemize}
+ Assumptions 1-3 are standard in the literature. Moreover, Assumption 2 implies that 
+ \[ \|\nabla ^2 f(x)\| \le L_f ,\forall x \in \mathbb{R}^p \]
+ Assumption 4 does not imply any convexity of cost functions.
+\end{frame}
+
+\section{Related work}
+%insert a sample frame with animation 1-------
+\begin{frame}
+\frametitle{Distributed PI Algorithm based on Event-triggered scheme}
+Recall distributed convex optimization algorithm (DPI)
+\begin{subequations}\label{eq:5}
+  \begin{align}
+   & \dot{x}_i\left( t \right) =-\sum_{j=1}^n{L_{ij}x_j\left( t \right) -q_i\left( t \right) -\nabla f_i\left( x_i\left( t \right) \right)},\forall x_i\left( 0 \right)   \label{eq:5A} \\
+    & \dot{q}_i\left( t \right) =\sum_{j=1}^n{L_{ij}x_j\left( t \right)},\sum_{i=1}^n{q_i\left( 0 \right) =0}  \label{eq:5B}
+  \end{align}
+\end{subequations}
+Integrate the event-triggered scheme
+\begin{subequations}\label{eq:6}
+  \begin{align}
+    &\dot{x}\left( t \right) =-\sum_{j=1}^n{L_{ij}x_j\left( t_{k_j\left( t \right)}^{j} \right)}-q_i\left( t \right) -\nabla f_i\left( x_i\left( t \right) \right) ,\forall x_i\left( 0 \right) ,t\in \left[ t_{k}^{i},t_{k+1}^{i} \right]   \label{eq:6A} \\
+    &\dot{q}_i\left( t \right) =\sum_{j=1}^n{L_{ij}x_j\left( t_{k_j\left( t \right)}^{j} \right)}, \sum_{i=1}^n{q_i\left( 0 \right) =0}  \label{eq:6B}
+  \end{align}
+\end{subequations}
+
+\end{frame}
+
+
+% insert a sample frame with animation 2-----
+\begin{frame}
+\frametitle{Event-triggered Mechanism}
+ Each agents run \eqref{eq:6} with the following event-triggered condition
+ \[ t_{k+1}^{i}=\underset{t\ge t_{k}^{i}}{\max}\left\{ t:\left\| x_i\left( t \right) -x_i\left( t_{k}^{i} \right) \right\| \le a_ie^{-b_it} \right\} ,k=1,2,...  \]
+ the parameters $a_i$ and $b_i$ are to be designed later.
+\end{frame}
+
+\section{Proposed method}
+% insert a sample frame with highlight---------
+\begin{frame}
+\frametitle{Event-triggered distributed primal dual algorithm}
+
+%\colorbox{orange}{highlight}
+
+The algorithm and the event-triggered condition are \colorbox{orange}{very similar} to the previous work.
+\begin{subequations}\label{eq:7}
+  \begin{align}
+    &\dot{x}\left( t \right) =-\alpha \sum_{j=1}^n{L_{ij}x_j\left( t_{k_j\left( t \right)}^{j} \right)}- \beta v_i\left( t \right) -\nabla f_i\left( x_i\left( t \right) \right) ,\forall x_i\left( 0 \right) ,t\in \left[ t_{k}^{i},t_{k+1}^{i} \right]   \label{eq:7A} \\
+    &\dot{v}_i\left( t \right) =\beta \sum_{j=1}^n{L_{ij}x_j\left( t_{k_j\left( t \right)}^{j} \right)}, \sum_{i=1}^n{v_i\left( 0 \right) =0}  \label{eq:7B} \\
+    & t_{k+1}^{i}=\underset{t\ge t_{k}^{i}}{\max}\left\{ t:\left\| x_i\left( t \right) -x_i\left( t_{k}^{i} \right) \right\| \le a_ie^{-b_it} \right\} ,k=1,2,...  \label{eq:7C}
+  \end{align}
+\end{subequations}
+ However, we should consider the cost function are nonconvex or global cost function satisfy the Polyak-{\L}ojasiewicz condition.
+%\begin{block}{Remark}
+%Sample text
+%\end{block}
+%
+%\begin{alertblock}{Theorem}
+%Sample text in red box. Some important theorems
+%\end{alertblock}
+%
+%\begin{examples}
+%Sample text in green box. The title of the block is "Examples".
+%\end{examples}
+
+\end{frame} 
+
+\begin{frame}
+\frametitle{Main Results}
+\begin{alertblock}{Theorem 1}
+Let Assumptions 1-3 hold, if each agent $i\in \mathcal{V}$ runs the algorithm \eqref{eq:7} with the proper $\alpha$ and $\beta$, then the algorithm asymptotically converges to a stationary point, i.e.,
+\[\underset{t\rightarrow \infty}{\lim}\left( \frac{1}{n}\sum_{i=1}^n{\left\| x_i\left( t \right) -\bar{x}\left( t \right) \right\| +\left\| \nabla f\left( \bar{x}\left( t \right) \right) \right\|} \right) =0,\bar{x}\left( t \right) =\frac{1}{n}\sum_{i=1}^n{x_i\left( t \right)} \]
+\end{alertblock}
+
+\begin{alertblock}{Theorem 2}
+Let Assumptions 1-4 hold, if each agent $i\in \mathcal{V}$ runs the algorithm \eqref{eq:7} with the same $\alpha$ and $\beta$ as Theorem 1, then the algorithm exponentially converges to a global point, i.e.,
+\[\underset{t\rightarrow \infty}{\lim}\frac{1}{n}\sum_{i=1}^n{\left\| x_i\left( t \right) -\bar{x}\left( t \right) \right\|}+f\left( \bar{x}\left( t \right) \right) -f^*\le c_1e^{-\frac{\epsilon _1}{\epsilon _2}t} \]
+\end{alertblock}
+\end{frame}
+
+
+\section{Experiments}
+% insert a sample frame with two columns------------------
+
+\begin{frame}
+\frametitle{Numerical Simulation}
+We consider the following distributed nonconvex optimization problem. Consider an undirected graph with 100 agents, and the local cost functions (some are nonconvex) associated with agents are given as
+\begin{columns}
+
+\column{0.5\textwidth}
+\begin{align*}
+  f_j\left( x \right) &=0.2\sqrt{x^4+3}+0.7\cos ^2x \\
+  f_{10+j}\left( x \right) &= 2\sin x-0.1\left( x^2+1 \right) ^{\frac{1}{3}} \\
+  f_{20+j}\left( x \right) &=\frac{0.3x^2}{\sqrt{x^2+1}} \\
+  f_{30+j}\left( x \right) &=-0.1\sqrt{x^4+3}-\sin x \\
+  f_{40+j}\left( x \right) &=\frac{-0.2x^2}{\sqrt{x^2+1}}+2\sin ^2x
+\end{align*}
+
+\column{0.5\textwidth}
+ \begin{align*}
+   f_{50+j}\left( x \right) &=-0.1\sqrt{x^4+3}-\frac{0.1x^2}{\sqrt{x^2+1}} \\
+   f_{60+j}\left( x \right) &=-\sin x-1 \\
+   f_{70+j}\left( x \right) &=x^2+0.3\cos ^2x \\
+   f_{80+j}\left( x \right) &=2\sin ^2x+0.2\left( x^2+2 \right) ^{\frac{1}{3}} \\
+   f_{90+j}\left( x \right) &=-0.1\left( x^2+2 \right) ^{\frac{1}{3}}
+ \end{align*}
+ 
+\end{columns}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{Numerical Simulation}
+\begin{columns}
+\column{0.5\textwidth}
+The undirected graph with 100 agents (generated by Erdos-Renyi model) is as shown in Fig.~\ref{etfig1}.
+\begin{figure}
+  \centering
+  \includegraphics[width=0.7\textwidth]{etfig1.pdf}
+  \caption{Random connected graph with 100 agents.}\label{etfig1}
+\end{figure}
+
+\column{0.5\textwidth}
+We can see that all agents converge to the global minimizer $x^*=0$, as shown in Fig.~\ref{etfig2}.
+\begin{figure}
+  \centering
+  \includegraphics[width=0.7\textwidth]{etfig2.pdf}
+  \caption{State evolutions of all agents.}\label{etfig2}
+\end{figure}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Numerical Simulation}
+\begin{columns}
+\column{0.5\textwidth}
+We plot the evolution of $\sum_{i=1}^n{\left\| x_i\left( k \right) -\bar{x}\left( k \right) \right\| ^2}$ in Fig.~\ref{etfig3}, it can be seen that the algorithm achieves the linear convergence even based on event-triggered communication.
+\begin{figure}
+  \centering
+  \includegraphics[width=0.7\textwidth]{etfig3.pdf}
+  \caption{Evolutions of $\sum_{i=1}^n{\left\| x_i\left( k \right) -\bar{x}\left( k \right) \right\| ^2}$.}\label{etfig3}
+\end{figure}
+
+\column{0.5\textwidth}
+To further illustrate the performance of the algorithm in reducing communication overhead, it is clear that real-time communication is avoided in Fig.~\ref{etfig4}.
+\begin{figure}
+  \centering
+  \includegraphics[width=0.7\textwidth]{etfig4.pdf}
+  \caption{Triggering times of agents.}\label{etfig4}
+\end{figure}
+\end{columns}
+\end{frame}
+
+
+
+\section{Conclusion}
+% insert a frame with formula---------------------
+\begin{frame}
+\frametitle{Distributed Nonconvex Optimization}
+
+Nowadays, distributed optimization has fruitful works not only in convex optimization problem but also in nonconvex scenarios. And the communication problem is the critical problem. And the tradeoff between communication and computation is intuitively to understood. The challenge to design the communicated-efficient algorithm matches the convergence of the corresponding original algorithm (without the communication design). Future work we should pay attention to is combination of different communication schemes and there are a few works to combine event-triggered mechanism and compression techniques. In addition, we can consider more general communication topology and properties of cost functions, i.e., nonsmooth or nonconvex optimization.
+\end{frame}
+
+%% insert a frame with a figure---------------------
+%\begin{frame}
+%\frametitle{Dataset}
+%The dataset information is shown in Fig.\ref{fig:1}
+
+%\begin{figure}
+%  \centering
+%  \includegraphics[width=0.6\textwidth]{beamer_test.pdf}
+%  \caption{A picture generated by MATLAB\textregistered}\label{fig:1}
+%\end{figure}
+%\end{frame}
+%
+%% insert a frame with a table--------------------------
+%\begin{frame}
+%\frametitle{A sample with a table}
+%The results are shown in Table \ref{tab:1}.
+%\begin{table}[ht]
+%\caption{A sample table}
+%\label{tab:1}
+%\begin{tabular}{|lllll|}
+%\hline
+%h1 & 1 & 2 & 2 & 3 \\
+%h2 & 3 & 3 & 2 & 1 \\
+%h3 & 4 & 3 & 1 & 2 \\
+%h4 & 3 & 4 & 2 & 1 \\ \hline
+%\end{tabular}
+%\end{table}
+%
+%\end{frame}
+%
+%% insert a frame with citation--------------------------
+%\begin{frame}
+%\frametitle{literature review}
+%You can cite this paper like this\cite{xu2015augmented,li2020distributed}.
+%\end{frame}
+%
+%% insert a reference frame before ""Thank you" -------------
+%\begin{frame}
+%\frametitle{References}
+%
+%\begin{thebibliography}{99} % beamer not support BibTeX so references must be inserted manually as below
+%
+%\bibitem{xu2015augmented}
+%J.~Xu, S.~Zhu, Y.~C. Soh, and L.~Xie, ``Augmented distributed gradient methods
+%  for multi-agent optimization under uncoordinated constant stepsizes,'' in
+%  {\em 2015 54th IEEE Conference on Decision and Control (CDC)},
+%  pp.~2055--2060, IEEE, 2015.
+%
+%\bibitem{li2020distributed}
+%H.~Li, H.~Cheng, Z.~Wang, and G.-C. Wu, ``Distributed nesterov gradient and
+%  heavy-ball double accelerated asynchronous optimization,'' {\em IEEE
+%  Transactions on Neural Networks and Learning Systems}, vol.~32, no.~12,
+%  pp.~5723--5737, 2020.
+%
+%\end{thebibliography}
+%\end{frame}
+
+\begin{frame}
+\Huge{\centerline{Thank you!}}
+\end{frame}
+
+
+\end{document} 
